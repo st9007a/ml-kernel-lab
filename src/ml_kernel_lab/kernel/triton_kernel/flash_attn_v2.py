@@ -124,16 +124,12 @@ def flash_attention_v2_fwd_fused_kernel(
     EVEN_N: tl.constexpr,
     EVEN_D: tl.constexpr,
 ):
-    pid_mg = tl.program_id(0)  # q tile index * group size
+    pid_m = tl.program_id(0)  # q tile index
     pid_bh = tl.program_id(1)  # batch size, num heads
 
-    group_size =  n_q_heads // n_kv_heads
-
-    group_head_idx = pid_mg % group_size
-    pid_m = pid_mg // group_size
-    batch_idx = pid_bh // n_kv_heads
-    kv_head_idx = pid_bh % n_kv_heads
-    q_head_idx = kv_head_idx * group_size + group_head_idx
+    batch_idx = pid_bh // n_q_heads
+    q_head_idx = pid_bh % n_q_heads
+    kv_head_idx = q_head_idx // (n_q_heads // n_kv_heads)
 
     q_base_ptr = q_ptr + batch_idx * q_stride_b + q_head_idx * q_stride_h
     k_base_ptr = k_ptr + batch_idx * k_stride_b + kv_head_idx * k_stride_h
@@ -347,9 +343,8 @@ def flash_attention_v2_fwd(
     BLOCK_M = 128
     BLOCK_N = 32
     BLOCK_D = triton.next_power_of_2(D)
-    group_size = Hq // Hk
     n_q_tiles = triton.cdiv(N, BLOCK_M)
-    grid = (n_q_tiles * group_size, B * Hk)
+    grid = (n_q_tiles, B * Hq)
     num_warps = 4 if D <= 64 else 8
 
     flash_attention_v2_fwd_fused_kernel[grid](
@@ -420,9 +415,8 @@ def flash_attention_v2_fwd_autotuned(
     assert Hq >= Hk
 
     def grid(meta):
-        group_size = Hq // Hk
         n_q_tiles = triton.cdiv(N, meta['BLOCK_M'])
-        return (n_q_tiles * group_size, B * Hk)
+        return (n_q_tiles, B * Hq)
 
     flash_attention_v2_fwd_autotuned_fused_kernel[grid](
         q,
@@ -492,9 +486,8 @@ def flash_attention_v2_gqa_fwd(
     BLOCK_M = 128
     BLOCK_N = 32
     BLOCK_D = triton.next_power_of_2(D)
-    group_size = Hq // Hk
     n_q_tiles = triton.cdiv(N, BLOCK_M)
-    grid = (n_q_tiles * group_size, B * Hk)
+    grid = (n_q_tiles, B * Hq)
     num_warps = 4 if D <= 64 else 8
 
     flash_attention_v2_fwd_fused_kernel[grid](

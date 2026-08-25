@@ -99,9 +99,8 @@ def warmup_case(case: Case, config: Config, device: torch.device) -> dict[str, A
     out = torch.empty_like(q)
 
     block_d = triton.next_power_of_2(case.head_dim)
-    group_size = case.n_q_heads // case.n_kv_heads
     num_m_tiles = triton.cdiv(case.seq_len, config.block_m)
-    grid = (num_m_tiles * group_size, case.batch_size * case.n_kv_heads)
+    grid = (num_m_tiles, case.batch_size * case.n_q_heads)
 
     compiled = RAW_KERNEL.warmup(
         q,
