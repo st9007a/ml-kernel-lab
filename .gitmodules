@@ -1,0 +1,3 @@
+[submodule "third-party/metal-cpp"]
+	path = third-party/metal-cpp
+	url = https://github.com/apple/metal-cpp.git
