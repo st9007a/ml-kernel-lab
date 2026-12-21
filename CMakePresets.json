@@ -1,0 +1,51 @@
+{
+  "version": 5,
+  "configurePresets": [
+    {
+      "name": "metal-base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "ENABLE_METAL": "ON",
+        "ENABLE_CUDA": "OFF",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    {
+      "name": "metal",
+      "inherits": "metal-base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo"
+      }
+    },
+    {
+      "name": "metal-debug",
+      "inherits": "metal-base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "metal-release",
+      "inherits": "metal-base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "metal",
+      "configurePreset": "metal"
+    },
+    {
+      "name": "metal-debug",
+      "configurePreset": "metal-debug"
+    },
+    {
+      "name": "metal-release",
+      "configurePreset": "metal-release"
+    }
+  ]
+}
