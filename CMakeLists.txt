@@ -22,5 +22,6 @@ if(ENABLE_METAL)
         message(FATAL_ERROR "Metal requires an Apple platform")
     endif()
 
+    include(CTest)
     add_subdirectory(csrc/metal)
 endif()

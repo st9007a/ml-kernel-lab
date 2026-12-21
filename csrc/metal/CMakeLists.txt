@@ -42,3 +42,15 @@ add_custom_command(
 add_custom_target(metal_kernels ALL
     DEPENDS "${METAL_LIBRARY}"
 )
+
+if(BUILD_TESTING)
+    add_executable(test_vector_add
+        tests/test_vector_add.cpp
+        runtime/metal_cpp.cpp
+    )
+    target_include_directories(test_vector_add PRIVATE "${PROJECT_SOURCE_DIR}/third-party/metal-cpp")
+    target_link_libraries(test_vector_add PRIVATE "-framework Foundation" "-framework Metal")
+    target_compile_definitions(test_vector_add PRIVATE METAL_LIBRARY_PATH="${METAL_LIBRARY}")
+    add_dependencies(test_vector_add metal_kernels)
+    add_test(NAME metal.vector_add COMMAND test_vector_add)
+endif()
