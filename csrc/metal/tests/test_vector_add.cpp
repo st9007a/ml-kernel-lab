@@ -1,38 +1,19 @@
 #include <Metal/Metal.hpp>
 #include <cstdio>
 
+#include "runtime/context.hpp"
+
 int main() {
     auto pool = NS::TransferPtr(NS::AutoreleasePool::alloc()->init());
-    auto device = NS::TransferPtr(MTL::CreateSystemDefaultDevice());
-    if (!device) {
-        std::fprintf(stderr, "No Metal device available\n");
-        return 1;
-    }
 
-    NS::Error* error = nullptr;
-    auto path = NS::String::string(METAL_LIBRARY_PATH, NS::UTF8StringEncoding);
-    auto library = NS::TransferPtr(device->newLibrary(path, &error));
-    if (!library) {
-        std::fprintf(stderr, "%s\n", error->localizedDescription()->utf8String());
-        return 1;
-    }
-    auto name = NS::String::string("vector_add", NS::UTF8StringEncoding);
-    auto function = NS::TransferPtr(library->newFunction(name));
-    if (!function) {
-        std::fprintf(stderr, "Missing vector_add kernel\n");
-        return 1;
-    }
-    auto pipeline = NS::TransferPtr(device->newComputePipelineState(function.get(), &error));
-    if (!pipeline) {
-        std::fprintf(stderr, "%s\n", error->localizedDescription()->utf8String());
-        return 1;
-    }
+    MetalContext ctx;
+    auto pipeline = ctx.create_pipeline("vector_add");
 
     constexpr int n = 1025;
     constexpr auto bytes = n * sizeof(float);
-    auto a = NS::TransferPtr(device->newBuffer(bytes, MTL::ResourceStorageModeShared));
-    auto b = NS::TransferPtr(device->newBuffer(bytes, MTL::ResourceStorageModeShared));
-    auto out = NS::TransferPtr(device->newBuffer(bytes, MTL::ResourceStorageModeShared));
+    auto a = NS::TransferPtr(ctx.device->newBuffer(bytes, MTL::ResourceStorageModeShared));
+    auto b = NS::TransferPtr(ctx.device->newBuffer(bytes, MTL::ResourceStorageModeShared));
+    auto out = NS::TransferPtr(ctx.device->newBuffer(bytes, MTL::ResourceStorageModeShared));
     auto x = static_cast<float*>(a->contents());
     auto y = static_cast<float*>(b->contents());
     auto result = static_cast<float*>(out->contents());
@@ -41,8 +22,7 @@ int main() {
         y[i] = (i % 7) + 0.5f;
     }
 
-    auto queue = NS::TransferPtr(device->newCommandQueue());
-    auto command = queue->commandBuffer();
+    auto command = ctx.queue->commandBuffer();
     auto encoder = command->computeCommandEncoder();
     encoder->setComputePipelineState(pipeline.get());
     encoder->setBuffer(a.get(), 0, 0);
