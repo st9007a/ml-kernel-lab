@@ -1,8 +1,6 @@
 find_program(XCRUN_EXECUTABLE xcrun REQUIRED)
 
 set(METAL_OUTPUT_DIR "${CMAKE_BINARY_DIR}/shaders")
-set(METAL_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/kernel/vector_add.metal")
-set(METAL_AIR "${METAL_OUTPUT_DIR}/vector_add.air")
 set(METAL_LIBRARY "${METAL_OUTPUT_DIR}/kernels.metallib")
 
 file(MAKE_DIRECTORY "${METAL_OUTPUT_DIR}")
@@ -17,24 +15,35 @@ else()
     list(APPEND METAL_FLAGS -O2)
 endif()
 
-add_custom_command(
-    OUTPUT "${METAL_AIR}"
-    COMMAND "${XCRUN_EXECUTABLE}" -sdk macosx metal
-            ${METAL_FLAGS}
-            -c "${METAL_SOURCE}"
-            -o "${METAL_AIR}"
-    DEPENDS "${METAL_SOURCE}"
-    COMMENT "Compiling vector_add.metal"
-    VERBATIM
+file(GLOB METAL_SOURCES CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/kernel/*.metal"
 )
+
+set(METAL_AIR_FILES)
+foreach(source IN LISTS METAL_SOURCES)
+    get_filename_component(name "${source}" NAME_WLE)
+    set(air "${METAL_OUTPUT_DIR}/${name}.air")
+    list(APPEND METAL_AIR_FILES "${air}")
+
+    add_custom_command(
+        OUTPUT "${air}"
+        COMMAND "${XCRUN_EXECUTABLE}" -sdk macosx metal
+                ${METAL_FLAGS}
+                -c "${source}"
+                -o "${air}"
+        DEPENDS "${source}"
+        COMMENT "Compiling ${name}.metal"
+        VERBATIM
+    )
+endforeach()
 
 add_custom_command(
     OUTPUT "${METAL_LIBRARY}"
     COMMAND "${XCRUN_EXECUTABLE}" -sdk macosx metal
             ${METAL_FLAGS}
-            "${METAL_AIR}"
+            ${METAL_AIR_FILES}
             -o "${METAL_LIBRARY}"
-    DEPENDS "${METAL_AIR}"
+    DEPENDS ${METAL_AIR_FILES}
     COMMENT "Linking kernels.metallib"
     VERBATIM
 )
