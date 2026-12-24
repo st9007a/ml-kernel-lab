@@ -64,6 +64,9 @@ target_compile_definitions(metal_runtime PRIVATE METAL_LIBRARY_PATH="${METAL_LIB
 target_link_libraries(metal_runtime PUBLIC "-framework Foundation" "-framework Metal")
 add_dependencies(metal_runtime metal_kernels)
 
+add_executable(bench_swiglu EXCLUDE_FROM_ALL benchmarks/bench_swiglu.cpp)
+target_link_libraries(bench_swiglu PRIVATE metal_runtime)
+
 if(BUILD_TESTING)
     add_subdirectory(tests)
 endif()

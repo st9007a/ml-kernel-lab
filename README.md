@@ -16,6 +16,23 @@
 
 See `benchmarks/triton_kernel/results`
 
+## Metal Kernels
+
+Requires macOS, Xcode with the Metal toolchain, CMake, and Ninja.
+
+```sh
+# Build and test
+git submodule update --init third-party/metal-cpp
+cmake --preset metal-debug
+cmake --build --preset metal-debug
+ctest --test-dir build/metal-debug --output-on-failure
+
+# Benchmark SwiGLU
+cmake --preset metal-release
+cmake --build --preset metal-release --target bench_swiglu
+./build/metal-release/csrc/metal/bench_swiglu
+```
+
 ## Development
 
 Install with editable mode + dev dependencies
