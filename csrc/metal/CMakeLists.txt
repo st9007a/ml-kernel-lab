@@ -65,11 +65,5 @@ target_link_libraries(metal_runtime PUBLIC "-framework Foundation" "-framework M
 add_dependencies(metal_runtime metal_kernels)
 
 if(BUILD_TESTING)
-    add_executable(test_vector_add tests/test_vector_add.cpp)
-    target_link_libraries(test_vector_add PRIVATE metal_runtime)
-    add_test(NAME metal.vector_add COMMAND test_vector_add)
-
-    add_executable(test_swiglu tests/test_swiglu.cpp)
-    target_link_libraries(test_swiglu PRIVATE metal_runtime)
-    add_test(NAME metal.swiglu COMMAND test_swiglu)
+    add_subdirectory(tests)
 endif()

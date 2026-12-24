@@ -1,26 +1,28 @@
-#include <Metal/Metal.hpp>
 #include <cmath>
-#include <cstdio>
 
-#include "runtime/context.hpp"
+#include "metal_test.hpp"
 
-int main() {
-    auto pool = NS::TransferPtr(NS::AutoreleasePool::alloc()->init());
+class SwiGLUTest : public MetalTest, public testing::WithParamInterface<int> {
+protected:
+    template <typename T>
+    void check(const char* name, double rtol);
+};
 
-    MetalContext ctx;
-    auto pipeline = ctx.create_pipeline("swiglu");
+template <typename T>
+void SwiGLUTest::check(const char* name, double rtol) {
+    auto pipeline = ctx.create_pipeline(name);
 
-    constexpr int n = 1025;
-    constexpr auto bytes = n * sizeof(float);
+    const int n = GetParam();
+    const auto bytes = n * sizeof(T);
     auto x_buffer = NS::TransferPtr(ctx.device->newBuffer(bytes, MTL::ResourceStorageModeShared));
     auto gate_buffer = NS::TransferPtr(ctx.device->newBuffer(bytes, MTL::ResourceStorageModeShared));
     auto out = NS::TransferPtr(ctx.device->newBuffer(bytes, MTL::ResourceStorageModeShared));
-    auto x = static_cast<float*>(x_buffer->contents());
-    auto gate = static_cast<float*>(gate_buffer->contents());
-    auto result = static_cast<float*>(out->contents());
+    auto x = static_cast<T*>(x_buffer->contents());
+    auto gate = static_cast<T*>(gate_buffer->contents());
+    auto result = static_cast<T*>(out->contents());
     for (int i = 0; i < n; ++i) {
         x[i] = (i % 17 - 8) * 0.25f;
-        gate[i] = (i - 512) / 64.0f;
+        gate[i] = n == 1 ? -1.0f : 16.0f * i / (n - 1) - 8.0f;
         result[i] = NAN;
     }
 
@@ -34,18 +36,25 @@ int main() {
     encoder->endEncoding();
     command->commit();
     command->waitUntilCompleted();
-    if (command->error()) {
-        std::fprintf(stderr, "%s\n", command->error()->localizedDescription()->utf8String());
-        return 1;
-    }
+    ASSERT_EQ(command->error(), nullptr) << command->error()->localizedDescription()->utf8String();
 
     for (int i = 0; i < n; ++i) {
-        double g = gate[i];
-        double expected = x[i] * g / (1.0 + std::exp(-g));
-        if (!std::isfinite(result[i]) || std::abs(result[i] - expected) > 1e-6 + 1e-5 * std::abs(expected)) {
-            std::fprintf(stderr, "out[%d]: expected %.9g, got %.9g\n", i, expected, result[i]);
-            return 1;
-        }
+        const double g = gate[i];
+        const double expected = double(x[i]) * g / (1.0 + std::exp(-g));
+        ASSERT_NEAR(double(result[i]), expected, 1e-6 + rtol * std::abs(expected)) << "index: " << i;
     }
-    return 0;
 }
+
+TEST_P(SwiGLUTest, Float32) {
+    check<float>("swiglu_f32", 1e-5);
+}
+
+TEST_P(SwiGLUTest, Float16) {
+    check<_Float16>("swiglu_f16", 5e-4);
+}
+
+TEST_P(SwiGLUTest, BFloat16) {
+    check<__bf16>("swiglu_bf16", 4e-3);
+}
+
+INSTANTIATE_TEST_SUITE_P(Sizes, SwiGLUTest, testing::Values(1, 256, 1025));

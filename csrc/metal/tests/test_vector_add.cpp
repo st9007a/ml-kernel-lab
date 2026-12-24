@@ -1,12 +1,6 @@
-#include <Metal/Metal.hpp>
-#include <cstdio>
+#include "metal_test.hpp"
 
-#include "runtime/context.hpp"
-
-int main() {
-    auto pool = NS::TransferPtr(NS::AutoreleasePool::alloc()->init());
-
-    MetalContext ctx;
+TEST_F(MetalTest, VectorAdd) {
     auto pipeline = ctx.create_pipeline("vector_add");
 
     constexpr int n = 1025;
@@ -32,17 +26,9 @@ int main() {
     encoder->endEncoding();
     command->commit();
     command->waitUntilCompleted();
-    if (command->error()) {
-        std::fprintf(stderr, "%s\n", command->error()->localizedDescription()->utf8String());
-        return 1;
-    }
+    ASSERT_EQ(command->error(), nullptr) << command->error()->localizedDescription()->utf8String();
 
     for (int i = 0; i < n; ++i) {
-        float expected = x[i] + y[i];
-        if (result[i] != expected) {
-            std::fprintf(stderr, "out[%d]: expected %f, got %f\n", i, expected, result[i]);
-            return 1;
-        }
+        ASSERT_EQ(result[i], x[i] + y[i]) << "index: " << i;
     }
-    return 0;
 }
