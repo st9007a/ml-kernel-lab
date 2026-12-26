@@ -30,7 +30,8 @@
       "name": "cuda-release",
       "inherits": "cuda-base",
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release"
+        "CMAKE_BUILD_TYPE": "Release",
+        "BUILD_TESTING": "OFF"
       }
     },
     {
