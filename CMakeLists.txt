@@ -13,9 +13,7 @@ if(ENABLE_CUDA)
     set(CMAKE_CUDA_STANDARD 17)
     set(CMAKE_CUDA_STANDARD_REQUIRED ON)
 
-    add_executable(show_gpu_info csrc/tools/show_gpu_info.cu)
     add_subdirectory(csrc/cuda)
-    target_compile_features(show_gpu_info PRIVATE cxx_std_17 cuda_std_17)
 endif()
 
 if(ENABLE_METAL)

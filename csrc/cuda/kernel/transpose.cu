@@ -1,5 +1,5 @@
 #include <cstdlib>
-#include <cuda_f16.h>
+#include <cuda_fp16.h>
 #include <cuda_bf16.h>
 
 #include "kernel/kernel.hpp"
@@ -105,6 +105,6 @@ void launch_transpose(const T* x, T* y, int rows, int cols, TransposeMode mode) 
     }
 }
 
-template void launch_transpose<float>(const float*, float* int, int, TransposeMode);
-template void launch_transpose<half>(const half*, half* int, int, TransposeMode);
-template void launch_transpose<__nv_bfloat16>(const __nv_bfloat16*, __nv_bfloat16* int, int, TransposeMode);
+template void launch_transpose<float>(const float*, float*, int, int, TransposeMode);
+template void launch_transpose<half>(const half*, half*, int, int, TransposeMode);
+template void launch_transpose<__nv_bfloat16>(const __nv_bfloat16*, __nv_bfloat16*, int, int, TransposeMode);

@@ -4,7 +4,6 @@
     {
       "name": "cuda-base",
       "hidden": true,
-      "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/${presetName}",
       "cacheVariables": {
         "ENABLE_CUDA": "ON",
