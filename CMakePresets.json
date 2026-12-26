@@ -2,6 +2,39 @@
   "version": 5,
   "configurePresets": [
     {
+      "name": "cuda-base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "ENABLE_CUDA": "ON",
+        "ENABLE_METAL": "OFF",
+        "CMAKE_CUDA_ARCHITECTURES": "native",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    {
+      "name": "cuda",
+      "inherits": "cuda-base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo"
+      }
+    },
+    {
+      "name": "cuda-debug",
+      "inherits": "cuda-base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "cuda-release",
+      "inherits": "cuda-base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
       "name": "metal-base",
       "hidden": true,
       "generator": "Ninja",
@@ -36,6 +69,18 @@
     }
   ],
   "buildPresets": [
+    {
+      "name": "cuda",
+      "configurePreset": "cuda"
+    },
+    {
+      "name": "cuda-debug",
+      "configurePreset": "cuda-debug"
+    },
+    {
+      "name": "cuda-release",
+      "configurePreset": "cuda-release"
+    },
     {
       "name": "metal",
       "configurePreset": "metal"
